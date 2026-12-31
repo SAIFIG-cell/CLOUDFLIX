@@ -1,1274 +1,449 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StreamCloud — 24/7 Cloud Movie Streaming</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <style>
-    :root {
-      --bg-main: #090b10;
-      --bg-glass: rgba(17, 24, 39, 0.82);
-      --bg-card: #111827;
-      --bg-input: #0f172a;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --text-primary: #f3f4f6;
-      --text-secondary: #9ca3af;
-      --text-muted: #6b7280;
-      --accent-indigo: #4f46e5;
-      --accent-indigo-hover: #6366f1;
-      --accent-purple: #9333ea;
-      --accent-emerald: #10b981;
-      --accent-emerald-light: #34d399;
-      --accent-amber: #fbbf24;
-      --accent-red: #f87171;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: var(--bg-main);
-      color: var(--text-primary);
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    button, input {
-      font-family: inherit;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-      color: inherit;
-    }
-
-    .glass {
-      background: var(--bg-glass);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Header */
-    .header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      padding: 1rem 2rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      border-top: none;
-      border-left: none;
-      border-right: none;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .brand-icon {
-      width: 2.5rem;
-      height: 2.5rem;
-      border-radius: 0.75rem;
-      background: linear-gradient(135deg, #6366f1, #9333ea);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.35);
-      color: #fff;
-      font-size: 1.125rem;
-    }
-
-    .brand-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-    }
-
-    .brand-title span {
-      color: #818cf8;
-    }
-
-    .brand-status {
-      font-size: 0.6875rem;
-      color: var(--accent-emerald-light);
-      display: flex;
-      align-items: center;
-      gap: 0.375rem;
-      font-weight: 500;
-    }
-
-    .pulse-dot {
-      width: 0.5rem;
-      height: 0.5rem;
-      border-radius: 9999px;
-      background-color: var(--accent-emerald-light);
-      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .btn-primary {
-      background-color: var(--accent-indigo);
-      color: #ffffff;
-      padding: 0.625rem 1.25rem;
-      border-radius: 0.75rem;
-      font-weight: 500;
-      font-size: 0.875rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      transition: background-color 0.2s ease, transform 0.1s ease;
-      box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.35);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background-color: var(--accent-indigo-hover);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    /* Main Container */
-    .main {
-      flex: 1;
-      width: 100%;
-      max-width: 80rem;
-      margin: 0 auto;
-      padding: 2rem;
-      display: flex;
-      flex-direction: column;
-      gap: 2rem;
-    }
-
-    /* Quota Dashboard */
-    .dashboard {
-      border-radius: 1rem;
-      padding: 1.5rem;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.5rem;
-    }
-
-    .quota-block {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    .quota-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.875rem;
-    }
-
-    .quota-label {
-      color: var(--text-secondary);
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .quota-value {
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 0.625rem;
-      background-color: #1f2937;
-      border-radius: 9999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 9999px;
-      transition: width 0.5s ease;
-    }
-
-    .progress-indigo {
-      background: linear-gradient(90deg, #6366f1, #a855f7);
-    }
-
-    .progress-emerald {
-      background: linear-gradient(90deg, #10b981, #2dd4bf);
-    }
-
-    .quota-note {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .rule-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid #1f2937;
-      border-radius: 0.75rem;
-      padding: 1rem;
-    }
-
-    .rule-title {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      color: var(--accent-amber);
-      font-weight: 600;
-      font-size: 0.875rem;
-      margin-bottom: 0.25rem;
-    }
-
-    .rule-text {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      line-height: 1.55;
-    }
-
-    .rule-text strong {
-      color: var(--accent-emerald-light);
-    }
-
-    /* Library Section */
-    .library-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 1.25rem;
-    }
-
-    .library-title {
-      font-size: 1.125rem;
-      font-weight: 600;
-      color: #fff;
-    }
-
-    .library-badge {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      background: rgba(31, 41, 55, 0.8);
-      padding: 0.25rem 0.75rem;
-      border-radius: 9999px;
-    }
-
-    .movie-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 1.5rem;
-    }
-
-    .movie-card {
-      border-radius: 1rem;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .movie-card:hover {
-      border-color: rgba(99, 102, 241, 0.55);
-      transform: translateY(-2px);
-    }
-
-    .card-thumb {
-      position: relative;
-      aspect-ratio: 16 / 9;
-      background: linear-gradient(135deg, #1f2937, #111827);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .card-thumb > i {
-      font-size: 2.25rem;
-      color: #374151;
-    }
-
-    .play-overlay {
-      opacity: 0;
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.52);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 0.2s ease;
-    }
-
-    .movie-card:hover .play-overlay {
-      opacity: 1;
-    }
-
-    .play-circle {
-      width: 3rem;
-      height: 3rem;
-      border-radius: 9999px;
-      background: var(--accent-indigo);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.45);
-    }
-
-    .badge-cloud {
-      position: absolute;
-      top: 0.625rem;
-      left: 0.625rem;
-      background: rgba(16, 185, 129, 0.2);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
-      font-size: 0.625rem;
-      font-weight: 600;
-      padding: 0.15rem 0.5rem;
-      border-radius: 9999px;
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
-    }
-
-    .badge-cloud .dot {
-      width: 0.375rem;
-      height: 0.375rem;
-      border-radius: 9999px;
-      background: var(--accent-emerald-light);
-    }
-
-    .badge-duration {
-      position: absolute;
-      bottom: 0.625rem;
-      right: 0.625rem;
-      background: rgba(0, 0, 0, 0.78);
-      color: #fff;
-      font-size: 0.6875rem;
-      font-weight: 500;
-      padding: 0.15rem 0.5rem;
-      border-radius: 0.375rem;
-    }
-
-    .card-body {
-      padding: 1rem;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .card-title {
-      font-weight: 600;
-      color: #fff;
-      font-size: 0.875rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .card-meta {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      margin-top: 0.125rem;
-    }
-
-    .card-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .btn-watch {
-      flex: 1;
-      background: var(--accent-indigo);
-      color: #fff;
-      font-size: 0.75rem;
-      font-weight: 500;
-      padding: 0.5rem 0.75rem;
-      border-radius: 0.5rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.375rem;
-      transition: background-color 0.2s ease;
-    }
-
-    .btn-watch:hover {
-      background: var(--accent-indigo-hover);
-    }
-
-    .btn-icon {
-      background: #1f2937;
-      color: #e5e7eb;
-      font-size: 0.75rem;
-      padding: 0.5rem 0.75rem;
-      border-radius: 0.5rem;
-      transition: background-color 0.2s ease;
-    }
-
-    .btn-icon:hover {
-      background: #374151;
-    }
-
-    .btn-delete {
-      background: rgba(239, 68, 68, 0.12);
-      color: var(--accent-red);
-      font-size: 0.75rem;
-      padding: 0.5rem 0.625rem;
-      border-radius: 0.5rem;
-      transition: background-color 0.2s ease;
-    }
-
-    .btn-delete:hover {
-      background: rgba(239, 68, 68, 0.22);
-    }
-
-    /* Empty State */
-    .empty-state {
-      border-radius: 1rem;
-      padding: 3rem 1.5rem;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1rem;
-    }
-
-    .empty-icon {
-      width: 4rem;
-      height: 4rem;
-      border-radius: 1rem;
-      background: rgba(99, 102, 241, 0.12);
-      color: #818cf8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-    }
-
-    .empty-title {
-      font-size: 1.125rem;
-      font-weight: 600;
-    }
-
-    .empty-text {
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      max-width: 28rem;
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.84);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 32rem;
-      border-radius: 1rem;
-      padding: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-      position: relative;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 1rem;
-      right: 1rem;
-      color: var(--text-secondary);
-      font-size: 1.25rem;
-      padding: 0.25rem;
-      transition: color 0.15s ease;
-    }
-
-    .modal-close:hover {
-      color: #fff;
-    }
-
-    .modal-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    .modal-subtitle {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      margin-top: 0.25rem;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.375rem;
-      margin-bottom: 1rem;
-    }
-
-    .form-label {
-      font-size: 0.875rem;
-      color: #d1d5db;
-    }
-
-    .form-input {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid #374151;
-      border-radius: 0.75rem;
-      padding: 0.625rem 1rem;
-      font-size: 0.875rem;
-      color: #fff;
-      outline: none;
-      transition: border-color 0.2s ease;
-    }
-
-    .form-input:focus {
-      border-color: var(--accent-indigo-hover);
-    }
-
-    .form-file {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid #374151;
-      border-radius: 0.75rem;
-      padding: 0.5rem 0.75rem;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-    }
-
-    .form-file::file-selector-button {
-      margin-right: 0.75rem;
-      padding: 0.375rem 0.75rem;
-      border-radius: 0.5rem;
-      border: none;
-      font-size: 0.75rem;
-      font-weight: 600;
-      background: var(--accent-indigo);
-      color: #fff;
-      cursor: pointer;
-    }
-
-    .form-file::file-selector-button:hover {
-      background: var(--accent-indigo-hover);
-    }
-
-    .alert-error {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: var(--accent-red);
-      font-size: 0.75rem;
-      border-radius: 0.75rem;
-      padding: 0.75rem;
-      margin-bottom: 1rem;
-    }
-
-    .alert-success {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
-      font-size: 0.75rem;
-      border-radius: 0.75rem;
-      padding: 0.75rem;
-      display: flex;
-      align-items: flex-start;
-      gap: 0.625rem;
-      margin-bottom: 1rem;
-    }
-
-    .alert-success i {
-      color: var(--accent-emerald-light);
-      font-size: 1rem;
-      margin-top: 0.125rem;
-    }
-
-    .alert-success strong {
-      display: block;
-      color: var(--accent-emerald-light);
-      margin-bottom: 0.125rem;
-    }
-
-    .upload-progress {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
-    }
-
-    .upload-progress-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-    }
-
-    .btn-submit {
-      width: 100%;
-      padding: 0.75rem;
-      font-weight: 600;
-    }
-
-    /* Player Modal */
-    .player-box {
-      width: 100%;
-      max-width: 56rem;
-      border-radius: 1rem;
-      overflow: hidden;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
-    }
-
-    .player-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.875rem 1.25rem;
-      border-bottom: 1px solid #1f2937;
-    }
-
-    .player-title {
-      font-weight: 700;
-      color: #fff;
-      font-size: 1rem;
-    }
-
-    .player-meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.75rem;
-      font-size: 0.6875rem;
-      color: var(--text-secondary);
-      margin-top: 0.125rem;
-    }
-
-    .player-cloud-badge {
-      color: var(--accent-emerald-light);
-      font-weight: 500;
-    }
-
-    .player-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .btn-copy-link {
-      background: #1f2937;
-      color: #f3f4f6;
-      font-size: 0.75rem;
-      padding: 0.375rem 0.75rem;
-      border-radius: 0.5rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375rem;
-      transition: background-color 0.2s ease;
-    }
-
-    .btn-copy-link:hover {
-      background: #374151;
-    }
-
-    .player-close {
-      color: var(--text-secondary);
-      font-size: 1.25rem;
-      padding: 0.25rem 0.5rem;
-    }
-
-    .player-close:hover {
-      color: #fff;
-    }
-
-    .video-wrapper {
-      position: relative;
-      background: #000;
-      aspect-ratio: 16 / 9;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .video-wrapper video {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .buffering-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
-
-    .spinner {
-      width: 3rem;
-      height: 3rem;
-      border: 4px solid var(--accent-indigo-hover);
-      border-top-color: transparent;
-      border-radius: 9999px;
-      animation: spin 0.8s linear infinite;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 1.5rem;
-      right: 1.5rem;
-      z-index: 60;
-      background: #059669;
-      color: #fff;
-      padding: 0.625rem 1rem;
-      border-radius: 0.75rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    /* Responsive */
-    @media (max-width: 1200px) {
-      .movie-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 900px) {
-      .dashboard {
-        grid-template-columns: 1fr;
-      }
-      .movie-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 600px) {
-      .header {
-        padding: 0.875rem 1rem;
-      }
-      .main {
-        padding: 1rem;
-      }
-      .movie-grid {
-        grid-template-columns: 1fr;
-      }
-      .player-header {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLOUDFLIX — Cloud Streaming</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#111827;--line:#293244;--muted:#9ca3af;--blue:#4f46e5;--red:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f3f4f6;font-family:Arial,sans-serif}
+header{position:sticky;top:0;background:#111827;border-bottom:1px solid var(--line);padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:21px;margin:0}
+h1 span{color:#818cf8}
+.muted,.hint{color:var(--muted);font-size:12px}
+main{max-width:1100px;margin:auto;padding:22px}
+button{border:0;border-radius:9px;padding:10px 14px;color:white;background:var(--blue);font-weight:bold;cursor:pointer}
+button.secondary{background:#273449}
+button.danger{background:#51212a;color:#fecaca}
+button:disabled{opacity:.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.panel{padding:16px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:15px}
+.card{overflow:hidden}
+.thumb{height:130px;display:grid;place-items:center;background:linear-gradient(135deg,#1f2937,#312e81);font-size:36px;color:#a5b4fc}
+.cardbody{padding:13px}
+.title{font-weight:bold;overflow-wrap:anywhere}
+.sub{font-size:12px;color:var(--muted);margin:6px 0 12px}
+input{display:block;width:100%;margin:7px 0 13px;padding:11px;border-radius:8px;border:1px solid #374151;background:#0b1220;color:white}
+label{font-size:13px;color:#d1d5db}
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:5;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.box{width:min(100%,470px);max-height:90vh;overflow:auto;background:#111827;border:1px solid var(--line);border-radius:14px;padding:20px}
+video{width:100%;max-height:70vh;background:#000}
+.player{width:min(100%,900px)}
+.msg{padding:10px;border-radius:8px;background:#172554;color:#bfdbfe;font-size:13px;margin:10px 0}
+.err{background:#451a1a;color:#fecaca}
+.hidden{display:none!important}
+.topright{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#authStatus{font-size:12px;color:#a7f3d0}
+</style>
 </head>
 <body>
 
-  <!-- Header -->
-  <header class="header glass">
-    <div class="brand">
-      <div class="brand-icon">
-        <i class="fa-solid fa-cloud-arrow-up"></i>
-      </div>
-      <div>
-        <h1 class="brand-title">Stream<span>Cloud</span></h1>
-        <p class="brand-status">
-          <span class="pulse-dot"></span>
-          Cloud Hosted • 24/7 Always On
-        </p>
-      </div>
-    </div>
-
-    <button class="btn-primary" onclick="openUploadModal()">
-      <i class="fa-solid fa-upload"></i>
-      Upload Movie
-    </button>
-  </header>
-
-  <!-- Main Content -->
-  <main class="main">
-
-    <!-- Storage & Quota Dashboard -->
-    <section class="dashboard glass">
-      <!-- Movies Quota -->
-      <div class="quota-block">
-        <div class="quota-header">
-          <span class="quota-label"><i class="fa-solid fa-film" style="color:#818cf8;"></i>Movies Quota</span>
-          <span id="moviesCountText" class="quota-value">0 / 20 Movies</span>
-        </div>
-        <div class="progress-track">
-          <div id="moviesProgressBar" class="progress-fill progress-indigo" style="width: 0%;"></div>
-        </div>
-        <p class="quota-note">Maximum 20 movies allowed</p>
-      </div>
-
-      <!-- Storage Quota -->
-      <div class="quota-block">
-        <div class="quota-header">
-          <span class="quota-label"><i class="fa-solid fa-hard-drive" style="color:#34d399;"></i>Cloud Storage</span>
-          <span id="storageUsedText" class="quota-value">0.00 GB / 40 GB</span>
-        </div>
-        <div class="progress-track">
-          <div id="storageProgressBar" class="progress-fill progress-emerald" style="width: 0%;"></div>
-        </div>
-        <p class="quota-note">Recommended for 20 × 720p movies (4 hrs each)</p>
-      </div>
-
-      <!-- Duration Rule -->
-      <div class="rule-card">
-        <div class="rule-title">
-          <i class="fa-solid fa-clock"></i> Max Duration: 4 Hours / Movie
-        </div>
-        <p class="rule-text">
-          Upload complete hone ke baad pehla device <strong>OFF</strong> kar sakte hain—dusre device par movie bina ruke cloud se chalegi.
-        </p>
-      </div>
-    </section>
-
-    <!-- Movie Library -->
-    <section>
-      <div class="library-header">
-        <h2 class="library-title">Cloud Movie Library</h2>
-        <span id="libraryStatus" class="library-badge">0 Movies Ready</span>
-      </div>
-
-      <div id="movieGrid" class="movie-grid"></div>
-
-      <!-- Empty State -->
-      <div id="emptyState" class="empty-state glass">
-        <div class="empty-icon">
-          <i class="fa-solid fa-clapperboard"></i>
-        </div>
-        <h3 class="empty-title">Abhi koi movie upload nahi hai</h3>
-        <p class="empty-text">
-          Up to 4 ghante lambi aur 20 movies tak upload karein. Har movie ko ek unique watch link milega jisse aap kisi bhi browser par bina download kiye dekh sakte hain.
-        </p>
-        <button class="btn-primary" onclick="openUploadModal()">
-          <i class="fa-solid fa-plus"></i> Pehli Movie Upload Karein
-        </button>
-      </div>
-    </section>
-  </main>
-
-  <!-- Upload Modal -->
-  <div id="uploadModal" class="modal-backdrop hidden">
-    <div class="modal-box glass">
-      <button class="modal-close" onclick="closeUploadModal()" aria-label="Close upload modal">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-
-      <div>
-        <h3 class="modal-title">Upload Movie to Cloud</h3>
-        <p class="modal-subtitle">Limit: Max 4 Hours per movie • Max 20 Movies • 40 GB Total</p>
-      </div>
-
-      <form id="uploadForm">
-        <div class="form-group">
-          <label class="form-label" for="movieTitle">Movie Title</label>
-          <input id="movieTitle" class="form-input" type="text" required placeholder="e.g., Action Movie Full HD" />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="movieFile">Select Video File (MP4 / WebM / MKV)</label>
-          <input id="movieFile" class="form-file" type="file" accept="video/*" required />
-        </div>
-
-        <div id="uploadError" class="alert-error hidden"></div>
-
-        <div id="uploadProgressWrap" class="upload-progress hidden">
-          <div class="upload-progress-header">
-            <span id="uploadStatusText" style="color:#818cf8; font-weight:500;">Uploading to Cloud...</span>
-            <span id="uploadPercentText" style="font-weight:700;">0%</span>
-          </div>
-          <div class="progress-track">
-            <div id="uploadProgressBar" class="progress-fill progress-indigo" style="width: 0%;"></div>
-          </div>
-        </div>
-
-        <div id="safeBanner" class="alert-success hidden">
-          <i class="fa-solid fa-circle-check"></i>
-          <div>
-            <strong>Upload 100% Complete — Safe to Turn Off Device!</strong>
-            Movie cloud par save ho chuki hai. Ab aap apna pehla device band kar sakte hain; dusre device par movie bina ruke chalti rahegi.
-          </div>
-        </div>
-
-        <button id="submitUploadBtn" type="submit" class="btn-primary btn-submit">
-          <i class="fa-solid fa-cloud-arrow-up"></i> Start Cloud Upload
-        </button>
-      </form>
-    </div>
+<header>
+  <div>
+    <h1>CLOUD<span>FLIX</span></h1>
+    <div class="muted" id="syncStatus">Connecting…</div>
   </div>
+  <div class="topright">
+    <span id="authStatus">Public viewer</span>
+    <button id="loginOpen" class="secondary">Admin Login</button>
+    <button id="logoutBtn" class="secondary hidden">Logout</button>
+    <button id="uploadOpen" class="hidden">＋ Upload Movie</button>
+  </div>
+</header>
 
-  <!-- Video Player Modal -->
-  <div id="playerModal" class="modal-backdrop hidden">
-    <div class="player-box glass">
-      <div class="player-header">
-        <div>
-          <h3 id="playerTitle" class="player-title">Movie Title</h3>
-          <div class="player-meta-row">
-            <span class="player-cloud-badge"><i class="fa-solid fa-server" style="margin-right:4px;"></i>Cloud Hosted • 24/7 Always On</span>
-            <span id="playerMeta">0m • 0 MB</span>
-          </div>
-        </div>
-        <div class="player-actions">
-          <button id="playerCopyBtn" class="btn-copy-link">
-            <i class="fa-solid fa-link"></i> Copy Watch Link
-          </button>
-          <button class="player-close" onclick="closePlayer()" aria-label="Close player">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-      </div>
+<main>
+  <section class="panel">
+    <b>Cloud Movie Library</b>
+    <div class="hint" id="libraryStatus">Loading movies…</div>
+  </section>
 
-      <div class="video-wrapper">
-        <video id="videoPlayer" controls playsinline></video>
-        <div id="bufferingSpinner" class="buffering-overlay hidden">
-          <div class="spinner"></div>
-        </div>
-      </div>
+  <section id="movieGrid" class="grid"></section>
+
+  <section id="emptyState" class="panel hidden">
+    <b>No movies yet</b>
+    <p class="muted">Movies uploaded by the admin will appear here.</p>
+  </section>
+</main>
+
+<div id="loginModal" class="modal">
+  <div class="box">
+    <div class="actions" style="justify-content:space-between">
+      <h2 style="margin:0;font-size:19px">Admin Login</h2>
+      <button class="secondary" id="loginClose">Close</button>
     </div>
+    <form id="loginForm">
+      <label>Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label>Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit" id="loginBtn">Login</button>
+    </form>
+    <div id="loginMessage" class="msg hidden"></div>
   </div>
+</div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="toast hidden">
-    <i class="fa-solid fa-check"></i>
-    <span id="toastMsg">Copied!</span>
+<div id="uploadModal" class="modal">
+  <div class="box">
+    <div class="actions" style="justify-content:space-between">
+      <h2 style="margin:0;font-size:19px">Upload Movie</h2>
+      <button class="secondary" id="uploadClose">Close</button>
+    </div>
+    <form id="uploadForm">
+      <label>Movie title</label>
+      <input id="movieTitle" required maxlength="180" placeholder="Movie title">
+      <label>Video file (MP4 recommended)</label>
+      <input id="movieFile" type="file" accept="video/*" required>
+      <button id="uploadBtn" type="submit">Upload & Sync</button>
+    </form>
+    <div id="uploadMessage" class="msg hidden"></div>
   </div>
+</div>
 
-  <script>
-    const MAX_MOVIES = 20;
-    const MAX_STORAGE_GB = 40;
-    const MAX_DURATION_SEC = 4 * 60 * 60; // 4 hours in seconds
+<div id="playerModal" class="modal">
+  <div class="box player">
+    <div class="actions" style="justify-content:space-between;align-items:center">
+      <b id="playerTitle">Movie</b>
+      <button id="playerClose" class="secondary">Close</button>
+    </div>
+    <video id="videoPlayer" controls playsinline preload="metadata"></video>
+    <button id="copyLink" class="secondary" style="margin-top:10px">Copy watch link</button>
+  </div>
+</div>
 
-    let movies = [];
-    try {
-      movies = JSON.parse(localStorage.getItem('streamcloud_movies') || '[]');
-    } catch (e) {
-      movies = [];
+<script>
+/* अपना Supabase Project URL और Publishable Key यहाँ डालें */
+const SUPABASE_URL = "https://zfosawibaczelpyvhatu.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Vvpvu7qNR16aKtKsxoV4Zg_LsyeAWcb";
+
+const BUCKET = "movies";
+const MAX_FILE_BYTES = 40 * 1024 * 1024 * 1024;
+
+const configured =
+  SUPABASE_URL.startsWith("https://") &&
+  !SUPABASE_URL.includes("PASTE_") &&
+  !SUPABASE_PUBLISHABLE_KEY.includes("PASTE_");
+
+let sb = null;
+let movies = [];
+let currentMovie = null;
+
+const $ = id => document.getElementById(id);
+
+function msg(id,text,isError=false){
+  $(id).textContent=text;
+  $(id).classList.remove("hidden");
+  $(id).classList.toggle("err",isError);
+}
+
+function sizeText(n){
+  let mb=(n||0)/1048576;
+  return mb>=1024
+    ? (mb/1024).toFixed(2)+" GB"
+    : mb.toFixed(1)+" MB";
+}
+
+function durationText(n){
+  if(!n)return "Video";
+  let h=Math.floor(n/3600);
+  let m=Math.floor(n%3600/60);
+  return h?`${h}h ${m}m`:`${m}m`;
+}
+
+function open(id){$(id).classList.add("open")}
+function close(id){$(id).classList.remove("open")}
+
+function safeName(s){
+  return String(s||"video")
+    .replace(/[^a-zA-Z0-9._-]/g,"_")
+    .slice(0,120);
+}
+
+function publicUrl(path){
+  return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+async function updateAuth(){
+  const {data:{session}}=await sb.auth.getSession();
+  const admin=!!session;
+
+  $("authStatus").textContent=
+    admin ? "Admin: "+session.user.email : "Public viewer";
+
+  $("loginOpen").classList.toggle("hidden",admin);
+  $("logoutBtn").classList.toggle("hidden",!admin);
+  $("uploadOpen").classList.toggle("hidden",!admin);
+}
+
+async function loadMovies(){
+  const {data,error}=await sb
+    .from("movies")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    $("syncStatus").textContent="Database error: "+error.message;
+    return;
+  }
+
+  movies=data||[];
+  $("syncStatus").textContent="Supabase connected";
+  $("libraryStatus").textContent=movies.length+" movie(s)";
+  $("movieGrid").innerHTML="";
+
+  $("emptyState").classList.toggle("hidden",movies.length>0);
+
+  const {data:{session}}=await sb.auth.getSession();
+
+  for(const m of movies){
+    const card=document.createElement("article");
+    card.className="card";
+
+    const thumb=document.createElement("div");
+    thumb.className="thumb";
+    thumb.textContent="▶";
+
+    const body=document.createElement("div");
+    body.className="cardbody";
+
+    const title=document.createElement("div");
+    title.className="title";
+    title.textContent=m.title;
+
+    const sub=document.createElement("div");
+    sub.className="sub";
+    sub.textContent=
+      sizeText(m.size_bytes)+" • "+durationText(m.duration_sec);
+
+    const actions=document.createElement("div");
+    actions.className="actions";
+
+    const watch=document.createElement("button");
+    watch.textContent="Watch";
+    watch.onclick=()=>playMovie(m);
+
+    const copy=document.createElement("button");
+    copy.className="secondary";
+    copy.textContent="Copy link";
+    copy.onclick=()=>copyWatchLink(m.id);
+
+    actions.append(watch,copy);
+
+    if(session){
+      const del=document.createElement("button");
+      del.className="danger";
+      del.textContent="Delete";
+      del.onclick=()=>deleteMovie(m);
+      actions.append(del);
     }
 
-    const sessionUrls = {};
+    body.append(title,sub,actions);
+    card.append(thumb,body);
+    $("movieGrid").append(card);
+  }
 
-    function formatDuration(seconds) {
-      if (!seconds || isNaN(seconds)) return 'Unknown';
-      const hrs = Math.floor(seconds / 3600);
-      const mins = Math.floor((seconds % 3600) / 60);
-      const secs = Math.floor(seconds % 60);
-      if (hrs > 0) return `${hrs}h ${mins}m`;
-      if (mins > 0) return `${mins}m ${secs}s`;
-      return `${secs}s`;
+  const watchId=new URLSearchParams(location.search).get("watch");
+  if(watchId){
+    const m=movies.find(x=>String(x.id)===watchId);
+    if(m)playMovie(m);
+  }
+}
+
+function playMovie(m){
+  currentMovie=m;
+  $("playerTitle").textContent=m.title;
+  $("videoPlayer").src=m.video_url||publicUrl(m.storage_path);
+  open("playerModal");
+}
+
+function closePlayer(){
+  $("videoPlayer").pause();
+  $("videoPlayer").removeAttribute("src");
+  $("videoPlayer").load();
+  close("playerModal");
+}
+
+async function copyWatchLink(id){
+  const u=new URL(location.href);
+  u.searchParams.set("watch",id);
+
+  try{
+    await navigator.clipboard.writeText(u.href);
+    alert("Watch link copied");
+  }catch{
+    prompt("Copy this link:",u.href);
+  }
+}
+
+async function deleteMovie(m){
+  if(!confirm("Delete this movie?"))return;
+
+  const {error:storageError}=await sb
+    .storage.from(BUCKET).remove([m.storage_path]);
+
+  if(storageError){
+    alert("File delete failed: "+storageError.message);
+    return;
+  }
+
+  const {error}=await sb
+    .from("movies").delete().eq("id",m.id);
+
+  if(error){
+    alert("Database delete failed: "+error.message);
+    return;
+  }
+
+  await loadMovies();
+}
+
+$("loginOpen").onclick=()=>open("loginModal");
+$("loginClose").onclick=()=>close("loginModal");
+
+$("uploadOpen").onclick=()=>{
+  $("uploadForm").reset();
+  $("uploadMessage").classList.add("hidden");
+  open("uploadModal");
+};
+
+$("uploadClose").onclick=()=>close("uploadModal");
+$("playerClose").onclick=closePlayer;
+
+$("copyLink").onclick=()=>{
+  if(currentMovie)copyWatchLink(currentMovie.id);
+};
+
+$("logoutBtn").onclick=async()=>{
+  await sb.auth.signOut();
+  await updateAuth();
+  await loadMovies();
+};
+
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault();
+  $("loginBtn").disabled=true;
+
+  const {error}=await sb.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
+  });
+
+  $("loginBtn").disabled=false;
+
+  if(error){
+    msg("loginMessage","Login failed: "+error.message,true);
+    return;
+  }
+
+  close("loginModal");
+  $("loginForm").reset();
+  await updateAuth();
+  await loadMovies();
+};
+
+$("uploadForm").onsubmit=async e=>{
+  e.preventDefault();
+
+  const btn=$("uploadBtn");
+  btn.disabled=true;
+
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+
+    if(!session)throw new Error("Please login as admin first.");
+
+    const title=$("movieTitle").value.trim();
+    const file=$("movieFile").files[0];
+
+    if(!file)throw new Error("Select a video file.");
+
+    if(file.size>MAX_FILE_BYTES){
+      throw new Error(
+        "File is larger than the app's 40 GB limit. Your Supabase plan may have a smaller upload limit."
+      );
     }
 
-    function formatSize(bytes) {
-      const mb = bytes / (1024 * 1024);
-      if (mb >= 1024) return `${(mb / 1024).toFixed(2)} GB`;
-      return `${mb.toFixed(1)} MB`;
-    }
+    msg("uploadMessage","Uploading video…");
 
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
+    const path=Date.now()+"_"+safeName(file.name);
 
-    function updateDashboard() {
-      const count = movies.length;
-      const totalBytes = movies.reduce((sum, m) => sum + (m.sizeBytes || 0), 0);
-      const totalGB = totalBytes / (1024 * 1024 * 1024);
-
-      document.getElementById('moviesCountText').textContent = `${count} / ${MAX_MOVIES} Movies`;
-      document.getElementById('moviesProgressBar').style.width = `${Math.min((count / MAX_MOVIES) * 100, 100)}%`;
-
-      document.getElementById('storageUsedText').textContent = `${totalGB.toFixed(2)} GB / ${MAX_STORAGE_GB} GB`;
-      document.getElementById('storageProgressBar').style.width = `${Math.min((totalGB / MAX_STORAGE_GB) * 100, 100)}%`;
-
-      document.getElementById('libraryStatus').textContent = `${count} Movie${count === 1 ? '' : 's'} Ready`;
-    }
-
-    function renderMovies() {
-      const grid = document.getElementById('movieGrid');
-      const empty = document.getElementById('emptyState');
-      grid.innerHTML = '';
-
-      if (movies.length === 0) {
-        empty.classList.remove('hidden');
-      } else {
-        empty.classList.add('hidden');
-        movies.forEach((movie) => {
-          const safeTitle = escapeHtml(movie.title);
-          const card = document.createElement('div');
-          card.className = 'movie-card glass';
-          card.innerHTML = `
-            <div class="card-thumb" onclick="playMovie('${movie.id}')">
-              <i class="fa-solid fa-film"></i>
-              <div class="play-overlay">
-                <div class="play-circle">
-                  <i class="fa-solid fa-play" style="margin-left:2px;"></i>
-                </div>
-              </div>
-              <span class="badge-cloud">
-                <span class="dot"></span> 24/7 Cloud
-              </span>
-              <span class="badge-duration">${formatDuration(movie.duration)}</span>
-            </div>
-            <div class="card-body">
-              <div>
-                <h4 class="card-title" title="${safeTitle}">${safeTitle}</h4>
-                <p class="card-meta">${formatSize(movie.sizeBytes)} • Ready to stream</p>
-              </div>
-              <div class="card-actions">
-                <button class="btn-watch" onclick="playMovie('${movie.id}')">
-                  <i class="fa-solid fa-play"></i> Watch
-                </button>
-                <button class="btn-icon" onclick="copyWatchLink('${movie.id}')" title="Copy Watch Link">
-                  <i class="fa-solid fa-link"></i>
-                </button>
-                <button class="btn-delete" onclick="deleteMovie('${movie.id}')" title="Delete">
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              </div>
-            </div>
-          `;
-          grid.appendChild(card);
-        });
-      }
-
-      updateDashboard();
-    }
-
-    function openUploadModal() {
-      document.getElementById('uploadError').classList.add('hidden');
-      document.getElementById('uploadProgressWrap').classList.add('hidden');
-      document.getElementById('safeBanner').classList.add('hidden');
-      document.getElementById('uploadForm').reset();
-      document.getElementById('submitUploadBtn').disabled = false;
-      document.getElementById('uploadModal').classList.remove('hidden');
-    }
-
-    function closeUploadModal() {
-      document.getElementById('uploadModal').classList.add('hidden');
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toastMsg').textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
-    }
-
-    function getVideoDuration(file) {
-      return new Promise((resolve) => {
-        const video = document.createElement('video');
-        video.preload = 'metadata';
-        video.onloadedmetadata = () => {
-          window.URL.revokeObjectURL(video.src);
-          resolve(video.duration);
-        };
-        video.onerror = () => resolve(0);
-        video.src = URL.createObjectURL(file);
+    const {error:upError}=await sb
+      .storage.from(BUCKET)
+      .upload(path,file,{
+        contentType:file.type||"video/mp4",
+        upsert:false
       });
-    }
 
-    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const errBox = document.getElementById('uploadError');
-      errBox.classList.add('hidden');
+    if(upError)throw upError;
 
-      if (movies.length >= MAX_MOVIES) {
-        errBox.textContent = `Limit reached! Aap maximum ${MAX_MOVIES} movies hi upload kar sakte hain.`;
-        errBox.classList.remove('hidden');
-        return;
-      }
+    const video_url=publicUrl(path);
 
-      const title = document.getElementById('movieTitle').value.trim();
-      const file = document.getElementById('movieFile').files[0];
-      if (!file) return;
+    const v=document.createElement("video");
+    v.preload="metadata";
 
-      const totalBytes = movies.reduce((sum, m) => sum + (m.sizeBytes || 0), 0);
-      if ((totalBytes + file.size) > MAX_STORAGE_GB * 1024 * 1024 * 1024) {
-        errBox.textContent = `Storage limit (${MAX_STORAGE_GB} GB) cross ho rahi hai. Koi purani movie delete karein.`;
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      const duration = await getVideoDuration(file);
-      if (duration > MAX_DURATION_SEC) {
-        errBox.textContent = `Yeh movie 4 ghante se lambi hai (${formatDuration(duration)}). Maximum limit 4 hours hai.`;
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      const btn = document.getElementById('submitUploadBtn');
-      const wrap = document.getElementById('uploadProgressWrap');
-      const bar = document.getElementById('uploadProgressBar');
-      const pct = document.getElementById('uploadPercentText');
-      const statusText = document.getElementById('uploadStatusText');
-
-      btn.disabled = true;
-      wrap.classList.remove('hidden');
-      statusText.textContent = 'Uploading to Cloud...';
-
-      let progress = 0;
-      const interval = setInterval(() => {
-        progress += Math.floor(Math.random() * 18) + 8;
-        if (progress >= 100) {
-          progress = 100;
-          clearInterval(interval);
-
-          const id = 'mov_' + Date.now();
-          sessionUrls[id] = URL.createObjectURL(file);
-
-          const newMovie = {
-            id,
-            title,
-            sizeBytes: file.size,
-            duration,
-            uploadedAt: new Date().toISOString()
-          };
-          movies.unshift(newMovie);
-          try {
-            localStorage.setItem('streamcloud_movies', JSON.stringify(movies));
-          } catch (err) {
-            // Ignore storage quota errors in restricted sandboxes
-          }
-          renderMovies();
-
-          statusText.textContent = 'Saved to Cloud Storage!';
-          document.getElementById('safeBanner').classList.remove('hidden');
-          btn.disabled = false;
-        }
-        bar.style.width = `${progress}%`;
-        pct.textContent = `${progress}%`;
-      }, 200);
+    const duration=await new Promise(resolve=>{
+      v.onloadedmetadata=()=>resolve(v.duration||0);
+      v.onerror=()=>resolve(0);
+      v.src=URL.createObjectURL(file);
     });
 
-    function playMovie(id) {
-      const movie = movies.find((m) => m.id === id);
-      if (!movie) return;
+    URL.revokeObjectURL(v.src);
 
-      document.getElementById('playerTitle').textContent = movie.title;
-      document.getElementById('playerMeta').textContent = `${formatDuration(movie.duration)} • ${formatSize(movie.sizeBytes)}`;
-      document.getElementById('playerCopyBtn').onclick = () => copyWatchLink(movie.id);
+    const {error:dbError}=await sb.from("movies").insert({
+      title,
+      size_bytes:file.size,
+      duration_sec:Math.round(duration),
+      storage_path:path,
+      video_url
+    });
 
-      const video = document.getElementById('videoPlayer');
-      const url = sessionUrls[id] || '';
-      if (url) {
-        video.src = url;
-        video.play().catch(() => {});
-      } else {
-        video.removeAttribute('src');
-        showToast('Connect Firebase / Cloudflare R2 backend to stream across devices');
-      }
-
-      document.getElementById('playerModal').classList.remove('hidden');
+    if(dbError){
+      await sb.storage.from(BUCKET).remove([path]);
+      throw dbError;
     }
 
-    function closePlayer() {
-      const video = document.getElementById('videoPlayer');
-      video.pause();
-      document.getElementById('playerModal').classList.add('hidden');
-    }
+    msg(
+      "uploadMessage",
+      "Upload complete! It is now available to viewers."
+    );
 
-    function fallbackCopyText(text) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.top = '-9999px';
-      textarea.style.left = '-9999px';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('Watch link copied! Open it on any device browser.');
-      } catch (err) {
-        showToast('Link ready: ' + text);
-      } finally {
-        document.body.removeChild(textarea);
-      }
-    }
+    $("uploadForm").reset();
+    await loadMovies();
 
-    async function copyWatchLink(id) {
-      const watchUrl = `${window.location.origin}${window.location.pathname}?watch=${id}`;
-      try {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-          await navigator.clipboard.writeText(watchUrl);
-          showToast('Watch link copied! Open it on any device browser.');
-          return;
-        }
-        fallbackCopyText(watchUrl);
-      } catch (err) {
-        fallbackCopyText(watchUrl);
-      }
-    }
+  }catch(err){
+    msg("uploadMessage",err.message||"Upload failed",true);
+  }finally{
+    btn.disabled=false;
+  }
+};
 
-    function deleteMovie(id) {
-      movies = movies.filter((m) => m.id !== id);
-      try {
-        localStorage.setItem('streamcloud_movies', JSON.stringify(movies));
-      } catch (err) {
-        // Ignore storage errors
-      }
-      renderMovies();
-      showToast('Movie removed from cloud library');
-    }
+(async()=>{
+  if(!configured){
+    $("syncStatus").textContent=
+      "Add your Supabase URL and Publishable key in this file.";
+    return;
+  }
 
-    const player = document.getElementById('videoPlayer');
-    const spinner = document.getElementById('bufferingSpinner');
-    player.addEventListener('waiting', () => spinner.classList.remove('hidden'));
-    player.addEventListener('playing', () => spinner.classList.add('hidden'));
+  sb=window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
 
-    renderMovies();
-  </script>
+  sb.auth.onAuthStateChange(()=>{
+    setTimeout(async()=>{
+      await updateAuth();
+      await loadMovies();
+    },0);
+  });
+
+  await updateAuth();
+  await loadMovies();
+})();
+</script>
 </body>
 </html>
