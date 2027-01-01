@@ -5,50 +5,105 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CLOUDFLIX — Cloud Streaming</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
+
 <style>
-:root{color-scheme:dark;--bg:#090b10;--panel:#111827;--line:#293244;--muted:#9ca3af;--blue:#4f46e5;--red:#ef4444}
+:root{
+  color-scheme:dark;
+  --bg:#090b10;
+  --panel:#111827;
+  --line:#293244;
+  --muted:#9ca3af;
+  --blue:#4f46e5;
+  --red:#ef4444;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#f3f4f6;font-family:Arial,sans-serif}
-header{position:sticky;top:0;background:#111827;border-bottom:1px solid var(--line);padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-size:21px;margin:0}
+body{
+  margin:0;background:var(--bg);color:#f3f4f6;
+  font-family:Arial,sans-serif;
+}
+header{
+  position:sticky;top:0;z-index:3;
+  background:#111827;border-bottom:1px solid var(--line);
+  padding:15px 5%;display:flex;align-items:center;
+  justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+h1{font-size:23px;margin:0}
 h1 span{color:#818cf8}
 .muted,.hint{color:var(--muted);font-size:12px}
 main{max-width:1100px;margin:auto;padding:22px}
-button{border:0;border-radius:9px;padding:10px 14px;color:white;background:var(--blue);font-weight:bold;cursor:pointer}
+button{
+  border:0;border-radius:9px;padding:10px 14px;
+  color:white;background:var(--blue);
+  font-weight:bold;cursor:pointer;
+}
 button.secondary{background:#273449}
 button.danger{background:#51212a;color:#fecaca}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.panel,.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+}
 .panel{padding:16px;margin-bottom:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:15px}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+  gap:15px;
+}
 .card{overflow:hidden}
-.thumb{height:130px;display:grid;place-items:center;background:linear-gradient(135deg,#1f2937,#312e81);font-size:36px;color:#a5b4fc}
+.thumb{
+  height:130px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#1f2937,#312e81);
+  font-size:36px;color:#a5b4fc;
+}
 .cardbody{padding:13px}
 .title{font-weight:bold;overflow-wrap:anywhere}
 .sub{font-size:12px;color:var(--muted);margin:6px 0 12px}
-input{display:block;width:100%;margin:7px 0 13px;padding:11px;border-radius:8px;border:1px solid #374151;background:#0b1220;color:white}
+input{
+  display:block;width:100%;margin:7px 0 13px;
+  padding:11px;border-radius:8px;
+  border:1px solid #374151;background:#0b1220;color:white;
+}
 label{font-size:13px;color:#d1d5db}
-.modal{display:none;position:fixed;inset:0;background:#000c;z-index:5;align-items:center;justify-content:center;padding:16px}
+.modal{
+  display:none;position:fixed;inset:0;background:#000c;
+  z-index:5;align-items:center;justify-content:center;padding:16px;
+}
 .modal.open{display:flex}
-.box{width:min(100%,470px);max-height:90vh;overflow:auto;background:#111827;border:1px solid var(--line);border-radius:14px;padding:20px}
+.box{
+  width:min(100%,470px);max-height:90vh;overflow:auto;
+  background:#111827;border:1px solid var(--line);
+  border-radius:14px;padding:20px;
+}
 video{width:100%;max-height:70vh;background:#000}
 .player{width:min(100%,900px)}
-.msg{padding:10px;border-radius:8px;background:#172554;color:#bfdbfe;font-size:13px;margin:10px 0}
+.msg{
+  padding:10px;border-radius:8px;background:#172554;
+  color:#bfdbfe;font-size:13px;margin:10px 0;
+  overflow-wrap:anywhere;
+}
 .err{background:#451a1a;color:#fecaca}
 .hidden{display:none!important}
 .topright{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #authStatus{font-size:12px;color:#a7f3d0}
+.progress{
+  width:100%;height:18px;accent-color:#4f46e5;
+}
 </style>
 </head>
+
 <body>
 
 <header>
   <div>
     <h1>CLOUD<span>FLIX</span></h1>
-    <div class="muted" id="syncStatus">Connecting…</div>
+    <div class="muted" id="syncStatus">Connecting...</div>
   </div>
+
   <div class="topright">
     <span id="authStatus">Public viewer</span>
     <button id="loginOpen" class="secondary">Admin Login</button>
@@ -58,82 +113,117 @@ video{width:100%;max-height:70vh;background:#000}
 </header>
 
 <main>
+
   <section class="panel">
-    <b>Cloud Movie Library</b>
-    <div class="hint" id="libraryStatus">Loading movies…</div>
+    <b>☁ Cloud Movie Library</b>
+    <div class="hint" id="libraryStatus">Loading movies...</div>
   </section>
 
   <section id="movieGrid" class="grid"></section>
 
   <section id="emptyState" class="panel hidden">
     <b>No movies yet</b>
-    <p class="muted">Movies uploaded by the admin will appear here.</p>
+    <p class="muted">Movies uploaded by admin will appear here.</p>
   </section>
+
 </main>
 
+<!-- LOGIN -->
 <div id="loginModal" class="modal">
   <div class="box">
     <div class="actions" style="justify-content:space-between">
       <h2 style="margin:0;font-size:19px">Admin Login</h2>
       <button class="secondary" id="loginClose">Close</button>
     </div>
+
     <form id="loginForm">
       <label>Email</label>
       <input id="email" type="email" autocomplete="username" required>
+
       <label>Password</label>
       <input id="password" type="password" autocomplete="current-password" required>
+
       <button type="submit" id="loginBtn">Login</button>
     </form>
+
     <div id="loginMessage" class="msg hidden"></div>
   </div>
 </div>
 
+<!-- UPLOAD -->
 <div id="uploadModal" class="modal">
   <div class="box">
     <div class="actions" style="justify-content:space-between">
       <h2 style="margin:0;font-size:19px">Upload Movie</h2>
       <button class="secondary" id="uploadClose">Close</button>
     </div>
+
     <form id="uploadForm">
       <label>Movie title</label>
       <input id="movieTitle" required maxlength="180" placeholder="Movie title">
-      <label>Video file (MP4 recommended)</label>
+
+      <label>Video file</label>
       <input id="movieFile" type="file" accept="video/*" required>
-      <button id="uploadBtn" type="submit">Upload & Sync</button>
+
+      <button id="uploadBtn" type="submit">Upload Movie</button>
     </form>
+
+    <div id="progressBox" class="hidden">
+      <p id="progressText">Uploading: 0%</p>
+      <progress id="uploadProgress" class="progress" value="0" max="100"></progress>
+    </div>
+
     <div id="uploadMessage" class="msg hidden"></div>
   </div>
 </div>
 
+<!-- VIDEO PLAYER -->
 <div id="playerModal" class="modal">
   <div class="box player">
     <div class="actions" style="justify-content:space-between;align-items:center">
       <b id="playerTitle">Movie</b>
       <button id="playerClose" class="secondary">Close</button>
     </div>
+
     <video id="videoPlayer" controls playsinline preload="metadata"></video>
-    <button id="copyLink" class="secondary" style="margin-top:10px">Copy watch link</button>
+
+    <button id="copyLink" class="secondary" style="margin-top:10px">
+      Copy watch link
+    </button>
   </div>
 </div>
 
 <script>
-/* अपना Supabase Project URL और Publishable Key यहाँ डालें */
-const SUPABASE_URL = "https://zfosawibaczelpyvhatu.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Vvpvu7qNR16aKtKsxoV4Zg_LsyeAWcb";
+
+/* ==================================
+   SUPABASE SETTINGS
+================================== */
+
+const SUPABASE_URL =
+"https://zfosawibaczelpyvhatu.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+"PASTE_YOUR_PUBLISHABLE_KEY_HERE";
 
 const BUCKET = "movies";
+
 const MAX_FILE_BYTES = 40 * 1024 * 1024 * 1024;
 
-const configured =
-  SUPABASE_URL.startsWith("https://") &&
-  !SUPABASE_URL.includes("PASTE_") &&
-  !SUPABASE_PUBLISHABLE_KEY.includes("PASTE_");
+const sb = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
 
-let sb = null;
 let movies = [];
 let currentMovie = null;
+let activeUpload = null;
 
 const $ = id => document.getElementById(id);
+
+
+/* ==================================
+   HELPERS
+================================== */
 
 function msg(id,text,isError=false){
   $(id).textContent=text;
@@ -144,8 +234,8 @@ function msg(id,text,isError=false){
 function sizeText(n){
   let mb=(n||0)/1048576;
   return mb>=1024
-    ? (mb/1024).toFixed(2)+" GB"
-    : mb.toFixed(1)+" MB";
+    ?(mb/1024).toFixed(2)+" GB"
+    :mb.toFixed(1)+" MB";
 }
 
 function durationText(n){
@@ -155,8 +245,13 @@ function durationText(n){
   return h?`${h}h ${m}m`:`${m}m`;
 }
 
-function open(id){$(id).classList.add("open")}
-function close(id){$(id).classList.remove("open")}
+function open(id){
+  $(id).classList.add("open");
+}
+
+function close(id){
+  $(id).classList.remove("open");
+}
 
 function safeName(s){
   return String(s||"video")
@@ -168,19 +263,33 @@ function publicUrl(path){
   return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
+
+/* ==================================
+   ADMIN LOGIN STATUS
+================================== */
+
 async function updateAuth(){
   const {data:{session}}=await sb.auth.getSession();
+
   const admin=!!session;
 
   $("authStatus").textContent=
-    admin ? "Admin: "+session.user.email : "Public viewer";
+    admin?"Admin: "+session.user.email:"Public viewer";
 
   $("loginOpen").classList.toggle("hidden",admin);
   $("logoutBtn").classList.toggle("hidden",!admin);
   $("uploadOpen").classList.toggle("hidden",!admin);
 }
 
+
+/* ==================================
+   LOAD MOVIES
+================================== */
+
 async function loadMovies(){
+
+  $("syncStatus").textContent="Loading...";
+
   const {data,error}=await sb
     .from("movies")
     .select("*")
@@ -192,6 +301,7 @@ async function loadMovies(){
   }
 
   movies=data||[];
+
   $("syncStatus").textContent="Supabase connected";
   $("libraryStatus").textContent=movies.length+" movie(s)";
   $("movieGrid").innerHTML="";
@@ -201,6 +311,7 @@ async function loadMovies(){
   const {data:{session}}=await sb.auth.getSession();
 
   for(const m of movies){
+
     const card=document.createElement("article");
     card.className="card";
 
@@ -248,11 +359,17 @@ async function loadMovies(){
   }
 
   const watchId=new URLSearchParams(location.search).get("watch");
+
   if(watchId){
     const m=movies.find(x=>String(x.id)===watchId);
     if(m)playMovie(m);
   }
 }
+
+
+/* ==================================
+   VIDEO PLAYER
+================================== */
 
 function playMovie(m){
   currentMovie=m;
@@ -280,7 +397,13 @@ async function copyWatchLink(id){
   }
 }
 
+
+/* ==================================
+   DELETE MOVIE
+================================== */
+
 async function deleteMovie(m){
+
   if(!confirm("Delete this movie?"))return;
 
   const {error:storageError}=await sb
@@ -302,16 +425,171 @@ async function deleteMovie(m){
   await loadMovies();
 }
 
+
+/* ==================================
+   RESUMABLE TUS UPLOAD
+================================== */
+
+async function uploadMovie(){
+
+  const title=$("movieTitle").value.trim();
+  const file=$("movieFile").files[0];
+
+  if(!title||!file){
+    throw new Error("Enter title and select a video.");
+  }
+
+  if(file.size>MAX_FILE_BYTES){
+    throw new Error("File exceeds the app's 40 GB limit.");
+  }
+
+  const {data:{session}}=await sb.auth.getSession();
+
+  if(!session){
+    throw new Error("Please login as admin.");
+  }
+
+  if(!window.tus){
+    throw new Error("Upload library could not load. Refresh the page.");
+  }
+
+  const path=Date.now()+"_"+safeName(file.name);
+
+  const upload=new tus.Upload(file,{
+
+    endpoint:SUPABASE_URL+"/storage/v1/upload/resumable",
+
+    retryDelays:[0,3000,5000,10000,20000],
+
+    chunkSize:6*1024*1024,
+
+    headers:{
+      authorization:"Bearer "+session.access_token,
+      apikey:SUPABASE_PUBLISHABLE_KEY,
+      "x-upsert":"false"
+    },
+
+    metadata:{
+      bucketName:BUCKET,
+      objectName:path,
+      contentType:file.type||"video/mp4",
+      cacheControl:"3600"
+    },
+
+    uploadDataDuringCreation:true,
+    removeFingerprintOnSuccess:true,
+
+    onProgress:(uploaded,total)=>{
+
+      const percent=Math.floor(uploaded/total*100);
+
+      $("uploadProgress").value=percent;
+
+      $("progressText").textContent=
+        "Uploading: "+percent+"% ("+
+        sizeText(uploaded)+" / "+sizeText(total)+")";
+
+      msg("uploadMessage","Uploading video...");
+    }
+
+  });
+
+  activeUpload=upload;
+
+  // Find previous upload for this same file in this browser
+  const previous=await upload.findPreviousUploads();
+
+  if(previous.length){
+    upload.resumeFromPreviousUpload(previous[0]);
+  }
+
+  // Start upload and wait for completion
+  await new Promise((resolve,reject)=>{
+
+    upload.options.onError=error=>{
+      reject(error);
+    };
+
+    upload.options.onSuccess=()=>{
+      resolve();
+    };
+
+    upload.start();
+
+  });
+
+  $("uploadProgress").value=100;
+  $("progressText").textContent="Uploading: 100%";
+
+  const video_url=publicUrl(path);
+
+  // Read video duration
+  const v=document.createElement("video");
+  v.preload="metadata";
+
+  const objectURL=URL.createObjectURL(file);
+
+  const duration=await new Promise(resolve=>{
+
+    v.onloadedmetadata=()=>{
+      resolve(v.duration||0);
+      URL.revokeObjectURL(objectURL);
+    };
+
+    v.onerror=()=>{
+      resolve(0);
+      URL.revokeObjectURL(objectURL);
+    };
+
+    v.src=objectURL;
+
+  });
+
+  // Save movie information to database
+  const {error:dbError}=await sb
+    .from("movies")
+    .insert({
+      title:title,
+      size_bytes:file.size,
+      duration_sec:Math.round(duration),
+      storage_path:path,
+      video_url:video_url
+    });
+
+  if(dbError){
+    await sb.storage.from(BUCKET).remove([path]);
+    throw dbError;
+  }
+
+  msg(
+    "uploadMessage",
+    "Upload complete! Movie is now available."
+  );
+
+  $("uploadForm").reset();
+
+  await loadMovies();
+
+}
+
+
+/* ==================================
+   BUTTON EVENTS
+================================== */
+
 $("loginOpen").onclick=()=>open("loginModal");
+
 $("loginClose").onclick=()=>close("loginModal");
 
 $("uploadOpen").onclick=()=>{
   $("uploadForm").reset();
   $("uploadMessage").classList.add("hidden");
+  $("progressBox").classList.add("hidden");
   open("uploadModal");
 };
 
 $("uploadClose").onclick=()=>close("uploadModal");
+
 $("playerClose").onclick=closePlayer;
 
 $("copyLink").onclick=()=>{
@@ -324,8 +602,15 @@ $("logoutBtn").onclick=async()=>{
   await loadMovies();
 };
 
+
+/* ==================================
+   LOGIN FORM
+================================== */
+
 $("loginForm").onsubmit=async e=>{
+
   e.preventDefault();
+
   $("loginBtn").disabled=true;
 
   const {error}=await sb.auth.signInWithPassword({
@@ -342,108 +627,73 @@ $("loginForm").onsubmit=async e=>{
 
   close("loginModal");
   $("loginForm").reset();
+
   await updateAuth();
   await loadMovies();
+
 };
 
+
+/* ==================================
+   UPLOAD FORM
+================================== */
+
 $("uploadForm").onsubmit=async e=>{
+
   e.preventDefault();
 
   const btn=$("uploadBtn");
+
   btn.disabled=true;
 
+  $("progressBox").classList.remove("hidden");
+  $("uploadProgress").value=0;
+  $("progressText").textContent="Uploading: 0%";
+
   try{
-    const {data:{session}}=await sb.auth.getSession();
 
-    if(!session)throw new Error("Please login as admin first.");
+    await uploadMovie();
 
-    const title=$("movieTitle").value.trim();
-    const file=$("movieFile").files[0];
-
-    if(!file)throw new Error("Select a video file.");
-
-    if(file.size>MAX_FILE_BYTES){
-      throw new Error(
-        "File is larger than the app's 40 GB limit. Your Supabase plan may have a smaller upload limit."
-      );
-    }
-
-    msg("uploadMessage","Uploading video…");
-
-    const path=Date.now()+"_"+safeName(file.name);
-
-    const {error:upError}=await sb
-      .storage.from(BUCKET)
-      .upload(path,file,{
-        contentType:file.type||"video/mp4",
-        upsert:false
-      });
-
-    if(upError)throw upError;
-
-    const video_url=publicUrl(path);
-
-    const v=document.createElement("video");
-    v.preload="metadata";
-
-    const duration=await new Promise(resolve=>{
-      v.onloadedmetadata=()=>resolve(v.duration||0);
-      v.onerror=()=>resolve(0);
-      v.src=URL.createObjectURL(file);
-    });
-
-    URL.revokeObjectURL(v.src);
-
-    const {error:dbError}=await sb.from("movies").insert({
-      title,
-      size_bytes:file.size,
-      duration_sec:Math.round(duration),
-      storage_path:path,
-      video_url
-    });
-
-    if(dbError){
-      await sb.storage.from(BUCKET).remove([path]);
-      throw dbError;
-    }
+  }catch(err){
 
     msg(
       "uploadMessage",
-      "Upload complete! It is now available to viewers."
+      err.message||"Upload failed",
+      true
     );
 
-    $("uploadForm").reset();
-    await loadMovies();
-
-  }catch(err){
-    msg("uploadMessage",err.message||"Upload failed",true);
   }finally{
+
     btn.disabled=false;
+    activeUpload=null;
+
   }
+
 };
 
+
+/* ==================================
+   AUTH STATE
+================================== */
+
+sb.auth.onAuthStateChange(()=>{
+  setTimeout(async()=>{
+    await updateAuth();
+    await loadMovies();
+  },0);
+});
+
+
+/* ==================================
+   START APP
+================================== */
+
 (async()=>{
-  if(!configured){
-    $("syncStatus").textContent=
-      "Add your Supabase URL and Publishable key in this file.";
-    return;
-  }
-
-  sb=window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-  );
-
-  sb.auth.onAuthStateChange(()=>{
-    setTimeout(async()=>{
-      await updateAuth();
-      await loadMovies();
-    },0);
-  });
-
   await updateAuth();
   await loadMovies();
 })();
+
 </script>
+
 </body>
 </html>
